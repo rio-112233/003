@@ -9,6 +9,7 @@ Run it:
     python3 main.py                          # writes /output/entry.txt
     python3 main.py --output out/entry.txt   # writes to a custom path
     OUTPUT_PATH=out/entry.txt python3 main.py # same, via environment
+    python3 main.py --chars                  # writes the file, prints only the character count
 
 Deterministic, no network, no randomness: repeated runs write
 identical bytes.
@@ -47,6 +48,12 @@ def main(argv=None) -> int:
         help="Path to write the sentence to (default: %(default)s, "
         "or $OUTPUT_PATH, or /output/entry.txt).",
     )
+    parser.add_argument(
+        "--chars",
+        action="store_true",
+        help="Write the file as usual, but print only the sentence's "
+        "character count instead of the sentence.",
+    )
     args = parser.parse_args(argv)
 
     sentence = SENTENCE
@@ -64,7 +71,10 @@ def main(argv=None) -> int:
     with open(output, "w", encoding="utf-8", newline="\n") as f:
         f.write(sentence + "\n")
     os.chmod(output, 0o644)
-    print(sentence)
+    if args.chars:
+        print(len(sentence))
+    else:
+        print(sentence)
     return 0
 
 
